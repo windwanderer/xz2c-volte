@@ -1,0 +1,39 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Fail early if the tag and module.prop disagree, so a release can never
+      # ship a zip whose version differs from its tag.
+      - name: Check version matches tag
+        shell: pwsh
+        run: |
+          $version = (Get-Content 'magisk-volte-mcfg/module.prop' |
+            Where-Object { $_ -match '^version=' }) -replace '^version=', ''
+          $version = $version.Trim()
+          if ($version -ne '${{ github.ref_name }}') {
+            throw "module.prop version=$version does not match tag ${{ github.ref_name }}"
+          }
+          Write-Host "version $version matches tag ${{ github.ref_name }}"
+
+      - name: Build module zip
+        shell: pwsh
+        run: ./build.ps1
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: xz2c-volte.zip
+          generate_release_notes: true
