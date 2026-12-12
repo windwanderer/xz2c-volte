@@ -102,7 +102,10 @@ the CLI.
 Magisk has no built-in WebUI host. Open the module from
 [KsuWebUI](https://github.com/5ec1cff/KsuWebUIStandalone) (works on Magisk) or
 [MMRL WebUI X](https://github.com/MMRLApp/WebUI-X-Portable). The page shows the
-module state, both SIM S-codes, the effective mcfg and the recent log. If the
+module state, the mcfg path in use, the carrier configs the module ships, and the
+recent log. Per-SIM lines appear only when the ROM actually exposes an S-code
+(`persist.somc.cust.modem*`); some ROMs leave it empty while still loading the
+config correctly. If the
 host does not inject a root bridge, the page says so; use the module switch to
 enable or disable and the Action button to apply now.
 
@@ -110,7 +113,8 @@ Requires v1.3+. v1.1 passed a function as the `ksu.exec()` callback and could
 hang on "Waiting for a root WebUI host". v1.2 used the synchronous
 `ksu.exec(cmd)`, but KsuWebUI's synchronous call returns only the last line, so
 the status showed just `done: modem0= modem1=`. v1.3 uses the callback-by-name
-form to get the full output.
+form to get the full output. v1.5 drops the per-SIM lines when the ROM does not
+populate `persist.somc.cust.modem*`; the config still applies.
 
 ### CLI
 

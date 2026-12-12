@@ -120,8 +120,12 @@ Magisk 本身没有 WebUI 宿主，需要安装
 页面上可以看到：
 
 - 模块状态（Enabled / Disabled）
-- 两个卡槽的配置号和实际生效的 mcfg 路径
+- 实际生效的 mcfg 路径
+- 模块内置的运营商配置文件
 - 最近的自检日志
+
+只有当 ROM 真的写入了 `persist.somc.cust.modem*` 时才会显示单卡配置号；部分 ROM
+一直是空值，但配置其实已经生效，所以状态页不再把空值当成错误。
 
 按钮：**Enable VoLTE**、**Restore default**、**Apply now**、**Bounce radio**、
 **Reboot**。如果宿主没有注入 root 接口，页面会给出提示并禁用按钮：启用/停用
@@ -130,7 +134,8 @@ Magisk 本身没有 WebUI 宿主，需要安装
 > WebUI 需要 v1.3 或更新。v1.1 把函数当作 `ksu.exec()` 的回调参数，部分宿主会拼出
 > 非法 JS，页面停在 “Waiting for a root WebUI host”；v1.2 改用同步的
 > `ksu.exec(cmd)`，但 KsuWebUI 的同步接口只返回最后一行，状态只显示
-> `done: modem0= modem1=`；v1.3 改为按函数名传回调，拿完整输出。
+> `done: modem0= modem1=`；v1.3 改为按函数名传回调，拿完整输出。v1.5 起不再显示
+> 空值的单卡行：部分 ROM 不写 `persist.somc.cust.modem*`，但配置照样生效。
 
 ### 命令行
 

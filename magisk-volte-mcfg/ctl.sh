@@ -22,26 +22,35 @@ do_status() {
     echo "Config:  $(head -n 1 "$DEFAULT" 2>/dev/null)"
     echo
 
+    # persist.somc.cust.modem* is not populated on every ROM. Only print SIM
+    # lines when a slot actually resolved to an S-code, so the page does not
+    # fill up with "(no S-code yet)" on devices where the config still works.
+    shown=0
     for slot in 0 1; do
         id=$(getprop "persist.somc.cust.modem$slot")
-        if ! is_sid "$id"; then
-            echo "SIM $((slot + 1)):  (no S-code yet; modem$slot='$id')"
-            continue
-        fi
-
+        is_sid "$id" || continue
         target=/vendor/modemconf/$id/modem.conf
         if [ -f "$target" ]; then
             echo "SIM $((slot + 1)):  $id -> $(head -n 1 "$target" 2>/dev/null)"
         else
             echo "SIM $((slot + 1)):  $id -> (no modem.conf)"
         fi
-
-        if [ -f "$OVERLAY/$id/modem.conf" ]; then
-            echo "         module copy -> $(head -n 1 "$OVERLAY/$id/modem.conf" 2>/dev/null)"
-        fi
+        shown=1
     done
+    [ "$shown" = "1" ] && echo
 
+    echo "Carrier configs:"
+    found=0
+    for conf in "$OVERLAY"/*/modem.conf; do
+        [ -f "$conf" ] || continue
+        id=${conf%/modem.conf}
+        id=${id##*/}
+        echo "  $id -> $(head -n 1 "$conf" 2>/dev/null)"
+        found=1
+    done
+    [ "$found" = "1" ] || echo "  (none)"
     echo
+
     echo "--- last log ---"
     tail -n 12 "$LOG" 2>/dev/null || echo "(no log yet)"
 }

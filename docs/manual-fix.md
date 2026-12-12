@@ -353,6 +353,9 @@ overlay 并切换一次飞行模式，不用重启；下次开机后由正式 ov
   它拼成非法 JS，于是页面一直停在 “Waiting for a root WebUI host”，状态显示
   Unknown。v1.2 改用同步的 `ksu.exec(cmd)`，但 KsuWebUI 的同步接口只返回最后
   一行，状态只显示 `done: modem0= modem1=`。v1.3 按函数名传回调，拿到完整输出。
+- v1.5 起状态页不再显示空值的 SIM 行。部分 ROM 不会写
+  `persist.somc.cust.modem*`，日志里会出现 `modem0= modem1=`，但配置照样生效；
+  现在只列出内置的运营商配置和实际使用的 mcfg 路径。
 - 如果仍然显示 “No root host”，启用/停用用模块开关，立即应用用 Magisk 的
   “操作”按钮。
 
