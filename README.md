@@ -106,8 +106,11 @@ module state, both SIM S-codes, the effective mcfg and the recent log. If the
 host does not inject a root bridge, the page says so; use the module switch to
 enable or disable and the Action button to apply now.
 
-Requires v1.2+. v1.1 used the callback form of `ksu.exec()` and could hang on
-"Waiting for a root WebUI host" in some hosts.
+Requires v1.3+. v1.1 passed a function as the `ksu.exec()` callback and could
+hang on "Waiting for a root WebUI host". v1.2 used the synchronous
+`ksu.exec(cmd)`, but KsuWebUI's synchronous call returns only the last line, so
+the status showed just `done: modem0= modem1=`. v1.3 uses the callback-by-name
+form to get the full output.
 
 ### CLI
 

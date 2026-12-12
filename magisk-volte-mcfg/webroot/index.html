@@ -216,7 +216,11 @@
         return;
       }
 
+      var settled = false;
+
       function done(code, out, err) {
+        if (settled) return;
+        settled = true;
         resolve({
           code: (code === undefined || code === null) ? 0 : Number(code),
           out: (out === undefined || out === null) ? "" : String(out),
@@ -224,56 +228,72 @@
         });
       }
 
-      // Preferred: the synchronous overload ksu.exec(cmd) returns stdout.
-      // It does not depend on callback serialisation, which is what made the
-      // page hang on "Waiting for a root WebUI host".
-      var ret;
-      try {
-        ret = b.exec(cmd);
-
-        if (typeof ret === "string") {
-          done(0, ret, "");
-          return;
+      // Fallback only: ksu.exec(cmd). KsuWebUI implements this with
+      // ShellUtils.fastCmd(), which returns the LAST line of stdout. That is
+      // why v1.2 showed just "done: modem0= modem1=".
+      function sync() {
+        try {
+          var ret = b.exec(cmd);
+          if (typeof ret === "string") {
+            done(0, ret, "");
+          } else if (ret && typeof ret.then === "function") {
+            ret.then(function (v) {
+              if (v && typeof v === "object") done(v.errno, v.stdout, v.stderr);
+              else done(0, v, "");
+            }, function (e) {
+              done(-1, "", String(e));
+            });
+          } else {
+            done(-1, "", "No output from the root bridge.");
+          }
+        } catch (e) {
+          done(-1, "", String(e));
         }
-
-        if (ret && typeof ret.then === "function") {
-          ret.then(function (v) {
-            if (v && typeof v === "object") done(v.errno, v.stdout, v.stderr);
-            else done(0, v, "");
-          }, function (e) {
-            done(-1, "", String(e));
-          });
-          return;
-        }
-      } catch (e) {
-        // Some hosts only have the callback overload; try that below.
       }
 
-      // Fallback: ksu.exec(cmd, "callbackName"). The native side evaluates
-      // "<callbackName>(code, stdout, stderr)" inside the page, so pass the
-      // name of a global function, not a function object.
-      var settled = false;
-      var timer = setTimeout(function () {
-        if (settled) return;
-        settled = true;
-        done(-1, "", "Timed out talking to the root bridge.");
-      }, 15000);
+      // Primary: ksu.exec(cmd, "callbackName") returns the FULL stdout.
+      // The native side evaluates "<callbackName>(code, stdout, stderr)", so
+      // pass the NAME of a global function as a string, never a function.
+      var timer = setTimeout(sync, 30000);
 
       window.__volteCb = function (code, out, err) {
-        if (settled) return;
-        settled = true;
         clearTimeout(timer);
         done(code, out, err);
       };
 
+      var ret;
       try {
-        b.exec(cmd, "window.__volteCb");
-      } catch (e2) {
+        ret = b.exec(cmd, "window.__volteCb");
+      } catch (e) {
         clearTimeout(timer);
-        if (!settled) {
-          settled = true;
-          done(-1, "", String(e2));
-        }
+        sync();
+        return;
+      }
+
+      if (typeof ret === "string") {
+        // Host ignored the callback argument and ran synchronously. Give a
+        // real callback a moment to win, then use the single-line result.
+        setTimeout(function () {
+          if (!settled) {
+            clearTimeout(timer);
+            done(0, ret, "");
+          }
+        }, 200);
+      } else if (ret && typeof ret.then === "function") {
+        ret.then(function (v) {
+          if (v && typeof v === "object") {
+            clearTimeout(timer);
+            done(v.errno, v.stdout, v.stderr);
+          } else if (!settled) {
+            clearTimeout(timer);
+            done(0, v, "");
+          }
+        }, function (e) {
+          if (!settled) {
+            clearTimeout(timer);
+            done(-1, "", String(e));
+          }
+        });
       }
     });
   }

@@ -349,9 +349,10 @@ overlay 并切换一次飞行模式，不用重启；下次开机后由正式 ov
 
 - 一定要从 KsuWebUI / WebUI X 里打开这个模块的页面，不要用文件管理器或浏览器
   直接打开，否则没有 `window.ksu` 这个 root 接口。
-- 请用 v1.2 及以上。v1.1 的页面用函数作为 `ksu.exec()` 的回调参数，某些宿主会把
+- 请用 v1.3 及以上。v1.1 的页面用函数作为 `ksu.exec()` 的回调参数，某些宿主会把
   它拼成非法 JS，于是页面一直停在 “Waiting for a root WebUI host”，状态显示
-  Unknown。v1.2 优先用同步的 `ksu.exec(cmd)`，回调只按函数名传字符串。
+  Unknown。v1.2 改用同步的 `ksu.exec(cmd)`，但 KsuWebUI 的同步接口只返回最后
+  一行，状态只显示 `done: modem0= modem1=`。v1.3 按函数名传回调，拿到完整输出。
 - 如果仍然显示 “No root host”，启用/停用用模块开关，立即应用用 Magisk 的
   “操作”按钮。
 

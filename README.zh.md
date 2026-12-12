@@ -127,8 +127,10 @@ Magisk 本身没有 WebUI 宿主，需要安装
 **Reboot**。如果宿主没有注入 root 接口，页面会给出提示并禁用按钮：启用/停用
 用模块开关，立即应用用 Magisk“操作”按钮。
 
-> WebUI 需要 v1.2 或更新。v1.1 使用了回调形式的 `ksu.exec()`，部分宿主会拼出
-> 非法 JS，导致页面一直停在 “Waiting for a root WebUI host”。
+> WebUI 需要 v1.3 或更新。v1.1 把函数当作 `ksu.exec()` 的回调参数，部分宿主会拼出
+> 非法 JS，页面停在 “Waiting for a root WebUI host”；v1.2 改用同步的
+> `ksu.exec(cmd)`，但 KsuWebUI 的同步接口只返回最后一行，状态只显示
+> `done: modem0= modem1=`；v1.3 改为按函数名传回调，拿完整输出。
 
 ### 命令行
 

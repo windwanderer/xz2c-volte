@@ -43,4 +43,4 @@ if [ "$changed" = "1" ]; then
     bounce_radio
 fi
 
-log "done: modem0=$(getprop persist.somc.cust.modem0) modem1=$(getprop persist.somc.cust.modem1)"
+log "done: modem0='$(getprop persist.somc.cust.modem0)' modem1='$(getprop persist.somc.cust.modem1)'"

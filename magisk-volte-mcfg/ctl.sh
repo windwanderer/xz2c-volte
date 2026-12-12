@@ -25,7 +25,7 @@ do_status() {
     for slot in 0 1; do
         id=$(getprop "persist.somc.cust.modem$slot")
         if ! is_sid "$id"; then
-            echo "SIM $((slot + 1)):  (no S-code yet)"
+            echo "SIM $((slot + 1)):  (no S-code yet; modem$slot='$id')"
             continue
         fi
 
