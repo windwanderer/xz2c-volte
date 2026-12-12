@@ -1,0 +1,6 @@
+id=volte_mcfg
+name=VoLTE Modem Config (xz2c)
+version=v1.2
+versionCode=3
+author=alvin
+description=VoLTE for Sony Xperia XZ2 Compact (xz2c) on LineageOS/AOSP. Overlays /vendor/modemconf/<carrier>/modem.conf on every boot, covers known and unknown carriers, and survives OTA updates. Includes a WebUI and an Action button that applies configs immediately.

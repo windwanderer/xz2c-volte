@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c11">
+<title>VoLTE Modem Config</title>
+<style>
+  :root {
+    --bg: #0a0c11;
+    --panel: #141824;
+    --panel-2: #10131c;
+    --line: #232a3a;
+    --text: #e9eef7;
+    --muted: #8d97ac;
+    --blue: #4d8dff;
+    --green: #37d07a;
+    --amber: #ffb84d;
+    --red: #ff6b6b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    background: radial-gradient(1200px 500px at 50% -220px, #1b2440 0%, var(--bg) 60%) no-repeat, var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", "Noto Sans", sans-serif;
+    padding: 22px 16px calc(28px + env(safe-area-inset-bottom));
+    min-height: 100vh;
+  }
+  main { max-width: 540px; margin: 0 auto; }
+
+  header { display: flex; align-items: center; gap: 12px; margin: 2px 2px 18px; }
+  .logo {
+    width: 42px; height: 42px; flex: 0 0 42px; border-radius: 13px;
+    display: grid; place-items: center;
+    background: linear-gradient(160deg, #2f63d8, #4d8dff);
+    box-shadow: 0 8px 24px rgba(77, 141, 255, .28);
+  }
+  .logo svg { width: 23px; height: 23px; }
+  header h1 { margin: 0; font-size: 20px; line-height: 1.15; letter-spacing: -.2px; }
+  header p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 16px;
+    margin-top: 12px;
+  }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .label { font-size: 12.5px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--muted); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 12px; border-radius: 999px;
+    font-size: 13px; font-weight: 650; background: var(--panel-2); color: var(--muted);
+  }
+  .pill::before {
+    content: ""; width: 8px; height: 8px; border-radius: 50%;
+    background: currentColor; box-shadow: 0 0 10px currentColor;
+  }
+  .pill.on { color: var(--green); background: rgba(55, 208, 122, .11); }
+  .pill.off { color: var(--amber); background: rgba(255, 184, 77, .11); }
+
+  #status {
+    margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);
+    font-family: ui-monospace, "SFMono-Regular", "Roboto Mono", Consolas, monospace;
+    font-size: 12.5px; line-height: 1.6; color: var(--muted);
+    white-space: pre-wrap; word-break: break-word;
+    max-height: 250px; overflow: auto;
+  }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .grid .wide { grid-column: 1 / -1; }
+
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    width: 100%; padding: 15px 12px;
+    border-radius: 15px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text);
+    font: inherit; font-size: 15px; font-weight: 650;
+    cursor: pointer; text-align: center;
+    transition: transform .07s ease, background .15s ease, border-color .15s ease, opacity .15s ease;
+  }
+  .btn svg { width: 18px; height: 18px; flex: 0 0 18px; }
+  .btn:active { transform: scale(.975); }
+  .btn[disabled] { opacity: .45; pointer-events: none; }
+
+  .btn.primary {
+    background: linear-gradient(180deg, #3f7dff, #2c5fd2);
+    border-color: #5b97ff;
+    box-shadow: 0 8px 22px rgba(77, 141, 255, .28);
+  }
+  .btn.danger { background: #2a1418; border-color: #562228; color: #ff9a9a; }
+  .btn.danger:active { background: #34181d; }
+  .btn.danger.armed { background: #7d2029; border-color: #ff6b6b; color: #fff; }
+  .btn.ghost { background: var(--panel-2); }
+
+  .note {
+    margin-top: 12px; padding: 12px 14px; border-radius: 13px;
+    font-size: 13px; line-height: 1.5;
+    background: rgba(255, 184, 77, .1); color: #ffcf85;
+    border: 1px solid rgba(255, 184, 77, .25);
+  }
+  .note.ok { background: rgba(55, 208, 122, .1); color: #8ce8b4; border-color: rgba(55, 208, 122, .25); }
+
+  #log-card .row { margin-bottom: 10px; }
+  #log {
+    font-family: ui-monospace, "SFMono-Regular", "Roboto Mono", Consolas, monospace;
+    font-size: 12px; line-height: 1.55; color: var(--muted);
+    white-space: pre-wrap; word-break: break-word;
+    max-height: 210px; overflow: auto; margin: 0;
+  }
+  .link {
+    background: none; border: 0; color: var(--blue);
+    font: inherit; font-size: 13px; font-weight: 600;
+    padding: 4px 2px; cursor: pointer;
+  }
+  .hint { margin: 18px 6px 0; font-size: 12px; line-height: 1.6; color: #6d778d; text-align: center; }
+  .hint code { color: #9fb2d6; }
+  .hidden { display: none !important; }
+  body.busy .btn { pointer-events: none; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+        <path d="M4.5 15.5a10.5 10.5 0 0 1 15 0"/>
+        <path d="M7.5 18.5a6.5 6.5 0 0 1 9 0"/>
+        <circle cx="12" cy="21" r=".6" fill="#fff" stroke="none"/>
+      </svg>
+    </div>
+    <div>
+      <h1>VoLTE Modem Config</h1>
+      <p>Sony modemconf overlay &middot; Magisk module</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="row">
+      <span class="label">Status</span>
+      <span id="state" class="pill">Reading&hellip;</span>
+    </div>
+    <pre id="status">Checking the module state&hellip;</pre>
+  </section>
+
+  <section class="grid">
+    <button id="enable" class="btn primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+      Enable VoLTE
+    </button>
+    <button id="restore" class="btn danger">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+      Restore default
+    </button>
+    <button id="apply" class="btn ghost">Apply now</button>
+    <button id="bounce" class="btn ghost">Bounce radio</button>
+    <button id="reboot" class="btn ghost wide">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+      Reboot
+    </button>
+  </section>
+
+  <div id="note" class="note hidden"></div>
+
+  <section class="card" id="log-card">
+    <div class="row">
+      <span class="label">Output</span>
+      <button id="refresh" class="link">Refresh</button>
+    </div>
+    <pre id="log">&mdash;</pre>
+  </section>
+
+  <p class="hint" id="hint">
+    Open this page from <b>KsuWebUI</b> or <b>MMRL WebUI X</b> to use the buttons.<br>
+    If no root bridge is detected, use the module switch to enable or disable,
+    and the Magisk <b>Action</b> button to apply now.<br>
+    Manual: <code>sh /data/adb/modules/volte_mcfg/ctl.sh status</code>
+  </p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var CTL = "/data/adb/modules/volte_mcfg/ctl.sh";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var stateEl = $("state");
+  var statusEl = $("status");
+  var logEl = $("log");
+  var noteEl = $("note");
+  var hintEl = $("hint");
+  var buttons = ["enable", "restore", "apply", "bounce", "reboot", "refresh"].map($);
+  var actionButtons = ["enable", "restore", "apply", "bounce", "reboot"].map($);
+
+  var busy = false;
+  var hostRetries = 0;
+
+  function bridge() {
+    var names = ["ksu", "KernelSU", "ksuBridge"];
+    for (var i = 0; i < names.length; i++) {
+      var b = window[names[i]];
+      if (b && typeof b.exec === "function") return b;
+    }
+    return null;
+  }
+
+  function execRoot(cmd) {
+    return new Promise(function (resolve) {
+      var b = bridge();
+      if (!b) {
+        resolve({ code: -1, out: "", err: "NOROOT" });
+        return;
+      }
+
+      function done(code, out, err) {
+        resolve({
+          code: (code === undefined || code === null) ? 0 : Number(code),
+          out: (out === undefined || out === null) ? "" : String(out),
+          err: (err === undefined || err === null) ? "" : String(err)
+        });
+      }
+
+      // Preferred: the synchronous overload ksu.exec(cmd) returns stdout.
+      // It does not depend on callback serialisation, which is what made the
+      // page hang on "Waiting for a root WebUI host".
+      var ret;
+      try {
+        ret = b.exec(cmd);
+
+        if (typeof ret === "string") {
+          done(0, ret, "");
+          return;
+        }
+
+        if (ret && typeof ret.then === "function") {
+          ret.then(function (v) {
+            if (v && typeof v === "object") done(v.errno, v.stdout, v.stderr);
+            else done(0, v, "");
+          }, function (e) {
+            done(-1, "", String(e));
+          });
+          return;
+        }
+      } catch (e) {
+        // Some hosts only have the callback overload; try that below.
+      }
+
+      // Fallback: ksu.exec(cmd, "callbackName"). The native side evaluates
+      // "<callbackName>(code, stdout, stderr)" inside the page, so pass the
+      // name of a global function, not a function object.
+      var settled = false;
+      var timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        done(-1, "", "Timed out talking to the root bridge.");
+      }, 15000);
+
+      window.__volteCb = function (code, out, err) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        done(code, out, err);
+      };
+
+      try {
+        b.exec(cmd, "window.__volteCb");
+      } catch (e2) {
+        clearTimeout(timer);
+        if (!settled) {
+          settled = true;
+          done(-1, "", String(e2));
+        }
+      }
+    });
+  }
+
+  // Let the UI paint before a synchronous bridge call blocks the thread.
+  function ctl(args) {
+    return new Promise(function (resolve) {
+      setTimeout(function () {
+        resolve(execRoot("sh " + CTL + " " + args));
+      }, 30);
+    });
+  }
+
+  function setBusy(value) {
+    busy = value;
+    document.body.classList.toggle("busy", value);
+    buttons.forEach(function (b) { if (b) b.disabled = value; });
+  }
+
+  function disableActions() {
+    actionButtons.forEach(function (b) { if (b) b.disabled = true; });
+  }
+
+  function setState(kind, text) {
+    stateEl.className = "pill " + (kind || "");
+    stateEl.textContent = text;
+  }
+
+  function showNote(text, ok) {
+    noteEl.textContent = text;
+    noteEl.className = "note" + (ok ? " ok" : "");
+  }
+
+  function hideNote() {
+    noteEl.className = "note hidden";
+  }
+
+  function renderStatus(out) {
+    statusEl.textContent = out || "(no output)";
+
+    var first = (out || "").split("\n")[0] || "";
+    if (first.indexOf("DISABLED") >= 0) setState("off", "Disabled");
+    else if (first.indexOf("ENABLED") >= 0) setState("on", "Enabled");
+    else setState("", "Unknown");
+  }
+
+  function refresh() {
+    return ctl("status").then(function (r) {
+      if (r.err === "NOROOT") {
+        // Some hosts attach the root bridge a moment after the page loads.
+        if (hostRetries < 10) {
+          hostRetries++;
+          setState("", "Waiting for host");
+          disableActions();
+          setTimeout(refresh, 500);
+          return;
+        }
+
+        setState("", "No root host");
+        disableActions();
+        statusEl.textContent =
+          "No root bridge detected on this page.\n\n" +
+          "window.ksu:      " + typeof window.ksu + "\n" +
+          "window.KernelSU: " + typeof window.KernelSU + "\n\n" +
+          "Open the module from KsuWebUI or MMRL WebUI X to use these\n" +
+          "buttons. Without a WebUI, use the module switch to enable or\n" +
+          "disable and the Magisk Action button to apply now.";
+        hintEl.classList.remove("hidden");
+        return;
+      }
+
+      hostRetries = 0;
+      if (r.err) logEl.textContent = r.err;
+      renderStatus(r.out);
+      setBusy(false);
+    });
+  }
+
+  function run(args, okNote) {
+    if (busy) return Promise.resolve();
+
+    setBusy(true);
+    hideNote();
+    logEl.textContent = "Running: ctl.sh " + args + " ...";
+
+    return ctl(args).then(function (r) {
+      var text = (r.out || "") + (r.err ? (r.out ? "\n" : "") + r.err : "");
+      logEl.textContent = (text || "(done)").replace(/\s+$/, "");
+      if (okNote) showNote(okNote, false);
+      return refresh();
+    }).then(function () {
+      setBusy(false);
+    })["catch"](function (e) {
+      logEl.textContent = String(e);
+      setBusy(false);
+    });
+  }
+
+  // Two taps within 5 seconds to confirm a destructive action.
+  function confirmTap(btn, armedLabel, action) {
+    var timer = null;
+    var originalHTML = btn.innerHTML;
+
+    btn.addEventListener("click", function () {
+      if (btn.dataset.armed === "1") {
+        clearTimeout(timer);
+        btn.dataset.armed = "0";
+        btn.innerHTML = originalHTML;
+        btn.classList.remove("armed");
+        action();
+        return;
+      }
+
+      btn.dataset.armed = "1";
+      btn.textContent = armedLabel;
+      btn.classList.add("armed");
+      timer = setTimeout(function () {
+        btn.dataset.armed = "0";
+        btn.innerHTML = originalHTML;
+        btn.classList.remove("armed");
+      }, 5000);
+    });
+  }
+
+  $("enable").addEventListener("click", function () {
+    run("enable", "Reboot to activate the overlay if it was disabled.");
+  });
+
+  confirmTap($("restore"), "Tap again to confirm", function () {
+    run("restore", "Reboot to unload the overlay and return to the stock config.");
+  });
+
+  $("apply").addEventListener("click", function () {
+    run("apply");
+  });
+
+  $("bounce").addEventListener("click", function () {
+    run("bounce");
+  });
+
+  confirmTap($("reboot"), "Tap again to reboot", function () {
+    setBusy(true);
+    logEl.textContent = "Rebooting...";
+    execRoot("svc power reboot || reboot");
+  });
+
+  $("refresh").addEventListener("click", function () {
+    refresh();
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>

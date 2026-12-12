@@ -1,0 +1,15 @@
+# Build output
+xz2c-volte.zip
+*.zip
+
+# Runtime state written by the module on-device
+magisk-volte-mcfg/apply.log
+magisk-volte-mcfg/disable
+magisk-volte-mcfg/remove
+magisk-volte-mcfg/update
+magisk-volte-mcfg/created.list
+
+# OS / editor files
+Thumbs.db
+.DS_Store
+*.swp
